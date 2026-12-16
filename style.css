@@ -578,3 +578,7 @@ button {
 .wrong-list { max-height: 320px; }
 .wrong-list li { flex-direction: column; align-items: flex-start; gap: 2px; }
 .wrong-list .w-ja { text-align: left; }
+
+/* ===== まちがえた問題の案内（mistakes.js） ===== */
+.mistake-hint { margin-top: 6px; color: var(--color-wrong, #B3423A); font-weight: 600; }
+.mistake-hint:empty { display: none; }
