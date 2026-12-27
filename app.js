@@ -29,6 +29,7 @@
     scoreText: document.getElementById("score-text"),
     progressFill: document.getElementById("progress-fill"),
 
+    replyTo: document.getElementById("reply-to"),
     wordDisplay: document.getElementById("word-display"),
     speakBtn: document.getElementById("speak-btn"),
     speechNote: document.getElementById("speech-note"),
@@ -136,7 +137,7 @@
     // similar が同じ文（Sure. と Of course. など）は、どれも正解に見えるので誤答に使わない
     if (word.similar) {
       state.allWords.forEach((w) => {
-        if (w.similar === word.similar) usedJapanese.add(w.japanese);
+        if ((w.similar || []).some((s) => word.similar.includes(s))) usedJapanese.add(w.japanese);
       });
     }
 
@@ -245,6 +246,9 @@
 
     // 単語表示
     el.wordDisplay.textContent = word.english;
+    // question：「Yes, 〜.」などの答えの文は、何を聞かれたのかも出す
+    el.replyTo.textContent = word.question ? `${word.question} に対する答え` : "";
+    el.replyTo.classList.toggle("hidden", !word.question);
     el.wordDisplay.classList.toggle("is-long", word.english.length > 28);
 
     // 音声非対応の場合は注記を出し、手動ボタンも無効化
