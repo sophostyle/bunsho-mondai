@@ -582,3 +582,7 @@ button {
 /* ===== まちがえた問題の案内（mistakes.js） ===== */
 .mistake-hint { margin-top: 6px; color: var(--color-wrong, #B3423A); font-weight: 600; }
 .mistake-hint:empty { display: none; }
+
+/* ===== Unit選択 ===== */
+.unit-options .count-btn { min-height: 46px; }
+.btn-home { margin-top: 12px; background: transparent; color: var(--color-primary-dark); border: 1.5px solid var(--color-border); }

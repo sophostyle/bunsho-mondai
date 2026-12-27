@@ -19,6 +19,7 @@
     screenResult: document.getElementById("screen-result"),
 
     dataStatus: document.getElementById("data-status"),
+    unitOptions: document.getElementById("unit-options"),
     countOptions: document.getElementById("count-options"),
     startBtn: document.getElementById("start-btn"),
     startHint: document.getElementById("start-hint"),
@@ -42,11 +43,13 @@
     wrongList: document.getElementById("wrong-list"),
     reviewBtn: document.getElementById("review-btn"),
     retryBtn: document.getElementById("retry-btn"),
+    homeBtn: document.getElementById("home-btn"),
   };
 
   /* ---------- 1. 状態 ---------- */
   const state = {
     allWords: [],          // words.json の全データ
+    selectedUnits: [],      // 選択中のUnit（空 = すべて）
     selectedCount: 20,      // スタート画面で選択中の出題数 (数値 or "all")
     sessionWords: [],       // 今回の出題リスト
     currentIndex: 0,
@@ -92,8 +95,7 @@
         el.dataStatus.textContent = `注意: words.json 内に読み込めない項目が ${data.length - valid.length} 件ありました。`;
       }
 
-      el.startHint.textContent = `全 ${valid.length} 文を読み込みました。`;
-      el.mistakeHint.textContent = Mistakes.hint(MEMO, valid, idOf);
+      renderUnitOptions();
       el.startBtn.disabled = false;
     } catch (err) {
       console.error(err);
@@ -130,6 +132,13 @@
     const correctJapanese = word.japanese;
     const usedJapanese = new Set([correctJapanese]);
     const wrongJapanese = [];
+
+    // similar が同じ文（Sure. と Of course. など）は、どれも正解に見えるので誤答に使わない
+    if (word.similar) {
+      state.allWords.forEach((w) => {
+        if (w.similar === word.similar) usedJapanese.add(w.japanese);
+      });
+    }
 
     // ① 同じカテゴリーから候補を集める
     if (word.category) {
@@ -180,7 +189,7 @@
 
   function pickSessionWords(count) {
     // 前にまちがえた問題を、10問中3問まで混ぜる
-    return Mistakes.mix(MEMO, shuffle(state.allWords), count, idOf);
+    return Mistakes.mix(MEMO, shuffle(wordsInSelectedUnits()), count, idOf);
   }
 
   /* ---------- 4. 画面遷移・レンダリング ---------- */
@@ -189,6 +198,30 @@
     el.screenStart.classList.toggle("hidden", name !== "start");
     el.screenQuiz.classList.toggle("hidden", name !== "quiz");
     el.screenResult.classList.toggle("hidden", name !== "result");
+  }
+
+  // words.json の unit から選択ボタンを作る（Unitを足すとボタンも自動で増える）
+  function renderUnitOptions() {
+    const units = Array.from(new Set(state.allWords.map((w) => w.unit).filter(Boolean)));
+    el.unitOptions.innerHTML = "";
+    ["", ...units].forEach((unit) => {
+      const btn = document.createElement("button");
+      const selected = unit === "" ? state.selectedUnits.length === 0 : state.selectedUnits.includes(unit);
+      btn.type = "button";
+      btn.className = "count-btn" + (selected ? " is-selected" : "");
+      btn.dataset.unit = unit;
+      btn.setAttribute("aria-pressed", String(selected));
+      btn.textContent = unit || "すべて";
+      el.unitOptions.appendChild(btn);
+    });
+    const words = wordsInSelectedUnits();
+    el.startHint.textContent = `選んだ範囲：${words.length} 文`;
+    el.mistakeHint.textContent = Mistakes.hint(MEMO, words, idOf);
+  }
+
+  function wordsInSelectedUnits() {
+    if (state.selectedUnits.length === 0) return state.allWords;
+    return state.allWords.filter((w) => state.selectedUnits.includes(w.unit));
   }
 
   function renderCountOptions() {
@@ -354,6 +387,21 @@
     showScreen("quiz");
     renderQuestion();
   }
+
+  el.unitOptions.addEventListener("click", (e) => {
+    const btn = e.target.closest(".count-btn");
+    if (!btn) return;
+    const unit = btn.dataset.unit;
+    if (unit === "") state.selectedUnits = [];
+    else if (state.selectedUnits.includes(unit)) state.selectedUnits = state.selectedUnits.filter((u) => u !== unit);
+    else state.selectedUnits = [...state.selectedUnits, unit];
+    renderUnitOptions();
+  });
+
+  el.homeBtn.addEventListener("click", () => {
+    renderUnitOptions();
+    showScreen("start");
+  });
 
   el.countOptions.addEventListener("click", (e) => {
     const btn = e.target.closest(".count-btn");
