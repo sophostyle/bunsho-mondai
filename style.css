@@ -587,3 +587,6 @@ button {
 .unit-options .count-btn { min-height: 46px; }
 .btn-home { margin-top: 12px; background: transparent; color: var(--color-primary-dark); border: 1.5px solid var(--color-border); }
 .reply-to { margin: 0 0 10px; font-size: 15px; font-weight: 600; color: var(--color-primary-dark); }
+
+/* ===== まちがえた問題だけ（mistakes.js） ===== */
+.mistake-btn { margin: 12px 0 0; }

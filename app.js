@@ -23,7 +23,7 @@
     countOptions: document.getElementById("count-options"),
     startBtn: document.getElementById("start-btn"),
     startHint: document.getElementById("start-hint"),
-    mistakeHint: document.getElementById("mistake-hint"),
+    mistakeBtn: document.getElementById("mistake-btn"),
 
     progressText: document.getElementById("progress-text"),
     scoreText: document.getElementById("score-text"),
@@ -189,8 +189,8 @@
   }
 
   function pickSessionWords(count) {
-    // 前にまちがえた問題を、10問中3問まで混ぜる
-    return Mistakes.mix(MEMO, shuffle(wordsInSelectedUnits()), count, idOf);
+    // ふつうは選んだ範囲から、「まちがえた問題だけ」のときは記録にある問題だけから出す
+    return Mistakes.pick(MEMO, shuffle(wordsInSelectedUnits()), count, idOf);
   }
 
   /* ---------- 4. 画面遷移・レンダリング ---------- */
@@ -217,7 +217,7 @@
     });
     const words = wordsInSelectedUnits();
     el.startHint.textContent = `選んだ範囲：${words.length} 文`;
-    el.mistakeHint.textContent = Mistakes.hint(MEMO, words, idOf);
+    Mistakes.showButton(MEMO, words, idOf);
   }
 
   function wordsInSelectedUnits() {
@@ -358,6 +358,7 @@
       el.wrongList.innerHTML = "";
     }
 
+    Mistakes.showRetry(MEMO, wordsInSelectedUnits(), idOf);
     showScreen("result");
   }
 
@@ -418,6 +419,14 @@
   el.startBtn.addEventListener("click", () => {
     // ユーザー操作（クリック）の直後に実行するため、以降の自動音声再生が
     // ブラウザの自動再生制限にかかりにくくなる
+    Mistakes.setOnly(false);
+    startQuiz(state.selectedCount);
+  });
+
+  el.mistakeBtn.addEventListener("click", () => {
+    // ユーザー操作（クリック）の直後に実行するため、以降の自動音声再生が
+    // ブラウザの自動再生制限にかかりにくくなる
+    Mistakes.setOnly(true);
     startQuiz(state.selectedCount);
   });
 
